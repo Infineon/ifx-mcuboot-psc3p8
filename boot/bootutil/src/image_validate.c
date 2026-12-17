@@ -242,15 +242,27 @@ bootutil_img_hash(struct enc_key_data *enc_state, int image_index,
 #    define SIG_BUF_SIZE 2500  /* Approximate XMSS signature size */
 #    define EXPECTED_SIG_LEN(x) ((x) >= 2400 && (x) <= 2600)  /* Allow range for XMSS */
 #elif defined(MCUBOOT_SIGN_MLDSA44)
-#    define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA44
+#    if defined(MCUBOOT_MLDSA_PURE)
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA44_PURE
+#    else
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA44
+#    endif
 #    define SIG_BUF_SIZE 2500  /* ML-DSA-44 signature size ~2420 bytes */
 #    define EXPECTED_SIG_LEN(x) ((x) >= 2400 && (x) <= 2500)  /* Allow range for ML-DSA-44 */
 #elif defined(MCUBOOT_SIGN_MLDSA65)
-#    define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA65
+#    if defined(MCUBOOT_MLDSA_PURE)
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA65_PURE
+#    else
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA65
+#    endif
 #    define SIG_BUF_SIZE 3400  /* ML-DSA-65 signature size ~3309 bytes */
 #    define EXPECTED_SIG_LEN(x) ((x) >= 3300 && (x) <= 3400)  /* Allow range for ML-DSA-65 */
 #elif defined(MCUBOOT_SIGN_MLDSA87)
-#    define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA87
+#    if defined(MCUBOOT_MLDSA_PURE)
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA87_PURE
+#    else
+#        define EXPECTED_SIG_TLV IMAGE_TLV_MLDSA87
+#    endif
 #    define SIG_BUF_SIZE 4700  /* ML-DSA-87 signature size ~4627 bytes */
 #    define EXPECTED_SIG_LEN(x) ((x) >= 4600 && (x) <= 4700)  /* Allow range for ML-DSA-87 */
 #else
@@ -288,7 +300,10 @@ fih_int FIH_MASK_IMAGE_TLV_SEC_CNT = FIH_INT_INIT_GLOBAL(
     defined(MCUBOOT_SIGN_XMSS)  || \
     defined(MCUBOOT_SIGN_MLDSA44) || \
     defined(MCUBOOT_SIGN_MLDSA65) || \
-    defined(MCUBOOT_SIGN_MLDSA87)
+    defined(MCUBOOT_SIGN_MLDSA87) || \
+    defined(MCUBOOT_SIGN_MLDSA44_PURE) || \
+    defined(MCUBOOT_SIGN_MLDSA65_PURE) || \
+    defined(MCUBOOT_SIGN_MLDSA87_PURE)
 
     #if defined MCUBOOT_SKIP_VALIDATE_SECONDARY_SLOT
         #define CHK_MASK_SIG_TLV_EXPECTED       ((signed)0)
@@ -304,7 +319,10 @@ fih_int FIH_MASK_IMAGE_TLV_SEC_CNT = FIH_INT_INIT_GLOBAL(
           defined(MCUBOOT_SIGN_ED25519) ||
           defined(MCUBOOT_SIGN_MLDSA44) ||
           defined(MCUBOOT_SIGN_MLDSA65) ||
-          defined(MCUBOOT_SIGN_MLDSA87) */
+          defined(MCUBOOT_SIGN_MLDSA87) ||
+          defined(MCUBOOT_SIGN_MLDSA44_PURE) ||
+          defined(MCUBOOT_SIGN_MLDSA65_PURE) ||
+          defined(MCUBOOT_SIGN_MLDSA87_PURE) */
 
 #ifdef MCUBOOT_HW_ROLLBACK_PROT
     #define CHK_MASK_IMAGE_TLV_SEC_CNT      SET_MASK_IMAGE_TLV_SEC_CNT
@@ -348,6 +366,9 @@ static const uint16_t allowed_unprot_tlvs[] = {
     IMAGE_TLV_MLDSA44,
     IMAGE_TLV_MLDSA65,
     IMAGE_TLV_MLDSA87,
+    IMAGE_TLV_MLDSA44_PURE,
+    IMAGE_TLV_MLDSA65_PURE,
+    IMAGE_TLV_MLDSA87_PURE,
     /* Mark end with ANY. */
     IMAGE_TLV_ANY,
 };

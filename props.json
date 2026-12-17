@@ -1,0 +1,9 @@
+{
+    "core": {
+        "name": "ifx-mcuboot-psc3p8",
+        "id": "00000000-4488-4df0-993f-6b751556087c",
+        "version": "1.9.700.16066"
+    },
+    "configurator_support": true,
+    "opt": {}
+}

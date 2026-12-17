@@ -112,6 +112,9 @@ struct flash_area;
 #define IMAGE_TLV_MLDSA44           (0x103)   /* ML-DSA-44 (Dilithium2) of hash output */
 #define IMAGE_TLV_MLDSA65           (0x104)   /* ML-DSA-65 (Dilithium3) of hash output */
 #define IMAGE_TLV_MLDSA87           (0x105)   /* ML-DSA-87 (Dilithium5) of hash output */
+#define IMAGE_TLV_MLDSA44_PURE      (0x106)   /* Pure ML-DSA-44 of image digest */
+#define IMAGE_TLV_MLDSA65_PURE      (0x107)   /* Pure ML-DSA-65 of image digest */
+#define IMAGE_TLV_MLDSA87_PURE      (0x108)   /* Pure ML-DSA-87 of image digest */
 
 #define IMAGE_TLV_BUILT_IN_KEY_ID   (0x77)   /* ID if Built in keys in device key storage */
 #define IMAGE_TLV_ENV_KEY_ID        (0x78)   /* Provisioned custom key ID for EPC4 encryption */

@@ -50,7 +50,7 @@
 #include "ifx_xmss.h"
 #endif
 
-#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87)
+#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87) || defined(MCUBOOT_MLDSA_PURE)
 #include "user_settings.h"
 #include <wolfssl/wolfcrypt/dilithium.h>
 #endif
@@ -367,10 +367,11 @@ static fih_int xmss_verify_signature(uint8_t *hash, uint32_t hlen,
 }
 #endif /* MCUBOOT_SIGN_XMSS */
 
-#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87)
+#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87) || defined(MCUBOOT_MLDSA_PURE)
 /*
  * ML-DSA (Dilithium) signature verification function
  * Uses WolfSSL ML-DSA implementation with NIST FIPS 204 API
+ * Default: HashML-DSA over the image digest; MCUBOOT_MLDSA_PURE: Pure ML-DSA
  * FI-protected: Uses FIH_CALL and redundant verification
  */
 static fih_int mldsa_verify_signature(uint8_t *hash, uint32_t hlen, 
@@ -442,6 +443,13 @@ static fih_int mldsa_verify_signature(uint8_t *hash, uint32_t hlen,
         FIH_RET(FIH_FAILURE);
     }
 
+#if defined(MCUBOOT_MLDSA_PURE)
+    /* Pure ML-DSA (FIPS 204 p5.2) with empty context; the message is the
+     * image digest (TLV 0x106/0x107/0x108, EPT --ml-dsa-mode pure-ml-dsa)
+     * M' = 0x00 || 0x00 || hash */
+    ret = wc_dilithium_verify_ctx_msg(sig, (word32)slen, NULL, 0,
+                                      hash, (word32)hlen, &verify_result, &key);
+#else
     /* Determine hash type based on compile-time configuration */
 #if defined(USE_SHA256)
     enum wc_HashType hash_type = WC_HASH_TYPE_SHA256;
@@ -458,6 +466,7 @@ static fih_int mldsa_verify_signature(uint8_t *hash, uint32_t hlen,
     ret = wc_dilithium_verify_ctx_hash(sig, (word32)slen, NULL, 0,
                                         hash_type, hash,
                                        (word32)hlen, &verify_result, &key);
+#endif /* MCUBOOT_MLDSA_PURE */
 
     /* Free key resources (newer API: wc_MlDsaKey_Free) */
     wc_MlDsaKey_Free(&key);
@@ -469,7 +478,7 @@ static fih_int mldsa_verify_signature(uint8_t *hash, uint32_t hlen,
 
     FIH_RET(fih_rc);
 }
-#endif /* MCUBOOT_SIGN_MLDSA44 || MCUBOOT_SIGN_MLDSA65 || MCUBOOT_SIGN_MLDSA87 */
+#endif /* MCUBOOT_SIGN_MLDSA44 || MCUBOOT_SIGN_MLDSA65 || MCUBOOT_SIGN_MLDSA87 || MCUBOOT_MLDSA_PURE */
 
 fih_int
 bootutil_verify_sig(uint8_t *hash, uint32_t hlen, uint8_t *sig, size_t slen,
@@ -495,7 +504,7 @@ bootutil_verify_sig(uint8_t *hash, uint32_t hlen, uint8_t *sig, size_t slen,
 
     /* Fix warnings about unused variables when image validation is disabled */
 #if !defined(USE_LMS) && !defined(USE_CRYPTOLITE_ECDSA) && !defined(MCUBOOT_SIGN_XMSS) && \
-    !defined(MCUBOOT_SIGN_MLDSA44) && !defined(MCUBOOT_SIGN_MLDSA65) && !defined(MCUBOOT_SIGN_MLDSA87)
+    !defined(MCUBOOT_SIGN_MLDSA44) && !defined(MCUBOOT_SIGN_MLDSA65) && !defined(MCUBOOT_SIGN_MLDSA87) && !defined(MCUBOOT_MLDSA_PURE)
     (void)key_len;
     (void)hash;
     (void)hlen;
@@ -519,7 +528,7 @@ bootutil_verify_sig(uint8_t *hash, uint32_t hlen, uint8_t *sig, size_t slen,
     FIH_RET(FIH_FAILURE);
 #endif /* MCUBOOT_SIGN_XMSS */
 
-#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87)
+#if defined(MCUBOOT_SIGN_MLDSA44) || defined(MCUBOOT_SIGN_MLDSA65) || defined(MCUBOOT_SIGN_MLDSA87) || defined(MCUBOOT_MLDSA_PURE)
     /* ML-DSA signature verification */
     if (key_id < BOOT_NUM_SLOTS && bootutil_keys[key_id].key != NULL) {
         pubkey = (uint8_t *)bootutil_keys[key_id].key;
@@ -532,7 +541,7 @@ bootutil_verify_sig(uint8_t *hash, uint32_t hlen, uint8_t *sig, size_t slen,
         FIH_RET(fih_rc);
     }
     FIH_RET(FIH_FAILURE);
-#endif /* MCUBOOT_SIGN_MLDSA44 || MCUBOOT_SIGN_MLDSA65 || MCUBOOT_SIGN_MLDSA87 */
+#endif /* MCUBOOT_SIGN_MLDSA44 || MCUBOOT_SIGN_MLDSA65 || MCUBOOT_SIGN_MLDSA87 || MCUBOOT_MLDSA_PURE */
 
 #if defined(USE_CRYPTOLITE_ECDSA)
     pubkey = (uint8_t *)bootutil_keys[key_id].key;

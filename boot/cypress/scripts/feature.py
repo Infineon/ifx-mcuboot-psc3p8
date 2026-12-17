@@ -248,6 +248,15 @@ class FeatureProcessor:
                     elif validation_key_type == 'ML-DSA-87':
                         f_out.write(f'MLDSA_PUBLIC_KEY={value}\n')
                         f_out.write('MLDSA_PUBLIC_KEY_ALG=87\n')
+                    elif validation_key_type == 'PURE-ML-DSA-44':
+                        f_out.write(f'PURE_MLDSA_PUBLIC_KEY={value}\n')
+                        f_out.write('PURE_MLDSA_PUBLIC_KEY_ALG=44\n')
+                    elif validation_key_type == 'PURE-ML-DSA-65':
+                        f_out.write(f'PURE_MLDSA_PUBLIC_KEY={value}\n')
+                        f_out.write('PURE_MLDSA_PUBLIC_KEY_ALG=65\n')
+                    elif validation_key_type == 'PURE-ML-DSA-87':
+                        f_out.write(f'PURE_MLDSA_PUBLIC_KEY={value}\n')
+                        f_out.write('PURE_MLDSA_PUBLIC_KEY_ALG=87\n')
 
             if k == 'ml_dsa_sig_hash':
                 value = f_dict.get(k).get("value")
